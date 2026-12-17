@@ -1,0 +1,168 @@
+# ==================================================================================================
+# profile/master.yaml: MASTER PROFILE
+#
+# What this file is:
+#   The single source of truth for every résumé bullet, cover-letter claim and form answer. The shipped
+#   values are a fictional candidate, "Alex Example"; `careeros init` copies this file to profile/master.yaml.
+#   Skills may ONLY use facts from here: bullets are cited by `id`, and numbers in bullets are frozen.
+#
+# What you must fill in:
+#   - identity: every line (name, email, phone, location, links)
+#   - education, experience, projects, leadership: your own entries. Give each entry and bullet a
+#     short, unique `id` (e.g. `northwind`, `northwind.1`); do not keep the example ids (acme, ...).
+#   - skills: only what you can defend in an interview
+#   - narratives: 1-3 true sentences about what motivates you (used in cover letters)
+#   Every personal line carries an INSERT comment: what goes there, the format, an example.
+#   `careeros doctor` FAILs while the example identity or ids are still here and WARNs for each
+#   INSERT line left unchanged. Delete the INSERT comment once a line holds your real value.
+#
+# What you can leave as is:
+#   - the key names and the overall shape (skills and QA read them)
+#   - `placeholder: true` bullets (or text with "[OPEN:" / "[FILL IN") are never used; keep them as a
+#     to-do list for stories you will add later
+# ==================================================================================================
+
+identity:
+  name: Alex Example                              # INSERT: full name as on your résumé, e.g. Jordan Lee
+  email: alex@example.com                         # INSERT: email recruiters should use, e.g. jordan.lee@gmail.com
+  phone: 555-010-0199                             # INSERT: phone, digits with dashes, e.g. 555-123-4567
+  location: Springfield, NY                       # INSERT: City, ST printed on the résumé, e.g. Austin, TX
+  linkedin: https://linkedin.com/in/alex-example  # INSERT: full LinkedIn URL, or null
+  github: https://github.com/alex-example         # INSERT: full GitHub URL, or null
+  website: null                                   # INSERT: personal site URL, or null
+  pronouns: null                                  # INSERT: e.g. she/her, or null to leave off
+
+summary_variants:            # INSERT: optional one-line summaries per angle; only facts that also appear in bullets
+  general: >-
+    Software engineer at Acme building Python services on AWS and a React dashboard used by 40 analysts.
+  backend: >-
+    Backend engineer at Acme working on Kafka-driven Python services and PostgreSQL.
+
+education:
+  - id: state_u                                   # INSERT: short unique id for this school, e.g. ut_austin
+    school: Springfield State University          # INSERT: official school name
+    degree: Bachelor of Science, Computer Science   # INSERT: degree as printed, e.g. Bachelor of Arts, Mathematics
+    # discipline: [Software Engineering, Computer Science]   # optional: Greenhouse picks the first of these its list offers; a plain string works too; default is the text after the comma in degree
+    gpa: "3.6"                                    # INSERT: GPA as a quoted string, e.g. "3.4", or null to omit
+    location: Springfield, NY                     # INSERT: City, ST
+    start: 2022-08                                # INSERT: start month, YYYY-MM, e.g. 2023-06
+    end: 2026-05                                  # INSERT: end month, YYYY-MM, e.g. 2025-05 (expected graduation is fine)
+    coursework: [Databases, Operating Systems, Machine Learning]   # INSERT: 0-6 relevant courses, or []
+    activities: [ACM Chapter Treasurer]                            # INSERT: clubs/roles, or []
+
+# One block per job. Bullets: past tense, one fact each, with the real number if there is one.
+# How to write them: .claude/skills/_shared/resume_writing_rules.md (X-Y-Z / tech formula, verb first, 15-28 words,
+# never an invented number). Optional per-bullet flags:
+#   resume_default: true   tailor-resume prefers this bullet when choosing between bullets of equal relevance
+#   resume_pin: true       always selected for its entry (the bullet budget grows to fit pins; max 2 per entry, 2 pinned
+#                          projects); the one-page trim never drops it
+#   weak: true             you know it is weak; used only when nothing stronger covers the posting
+#   estimate: true         the number is your own estimate; the text then carries a "~" prefix (e.g. ~40%)
+# Bold: wrap tech names and metrics in **...** inside `text` / `variants` (e.g. "Built a **FastAPI** service ...
+# processing **2 million events per day**"). The résumé PDF prints them bold; resume.txt, QA and every cover
+# letter / answer / outreach message use the plain text. 1-3 spans per bullet; pairs only, no nesting.
+# A value that STARTS with ** must be quoted (YAML reads a leading * as an alias): text: "**Python** ..."
+experience:
+  - id: acme                                      # INSERT: short unique id, e.g. northwind (its bullets: northwind.1, .2 ...)
+    company: Acme                                 # INSERT: employer name
+    title: Software Engineer                      # INSERT: your official title
+    title_display: Software Engineer              # INSERT: title to print (may be clearer than the HR title)
+    location: New York, NY                        # INSERT: City, ST or Remote
+    start: 2026-06                                # INSERT: start month, YYYY-MM, e.g. 2023-06
+    end: present                                  # INSERT: end month, YYYY-MM or present, e.g. 2025-05
+    tags: [swe_backend, swe_fullstack, data_engineering]   # INSERT: category names (config/categories.yaml) this job supports
+    stack: [Python, FastAPI, PostgreSQL, Kafka, Docker, AWS, React, TypeScript]   # INSERT: tools you really used here
+    # Internal codenames/hostnames never go in bullets; list them in profile/confidential_terms.yaml
+    # so QA hard-fails any artifact that leaks them.
+    confidentiality: "Plain descriptions only; see profile/confidential_terms.yaml."
+    bullets:
+      - id: acme.1                                # INSERT: <entry id>.<n>, e.g. northwind.1
+        text: Built a **FastAPI** service in **Python** that ingests **Kafka** order events into **PostgreSQL**, processing **2 million events per day**   # INSERT: what you did, with what, and the result
+        ownership: own                            # INSERT: own (you led it) | team (you contributed)
+        metrics: ["2 million"]                    # INSERT: every number in `text`, as written
+        resume_default: true                      # INSERT: optional; true = lead with this bullet
+      - id: acme.2                                # INSERT: <entry id>.<n>
+        text: Shipped a **React** and **TypeScript** dashboard used by **40 analysts** to review reconciliation breaks   # INSERT: one fact per bullet
+        ownership: own                            # INSERT: own | team
+        metrics: ["40"]                           # INSERT: every number in `text`
+        variants:
+          short: Shipped a **React/TypeScript** dashboard for **40 analysts**   # INSERT: optional shorter wording, same facts and numbers
+      - id: acme.3                                # INSERT: <entry id>.<n>
+        text: Contributed to containerizing three services with Docker and deploying them to AWS as a member of the platform team   # INSERT: team work says "contributed to" / "member of", never "built"
+        ownership: team                           # INSERT: own | team
+      - id: acme.4
+        text: "[OPEN: on-call story — add when it happens]"
+        placeholder: true
+
+  - id: initech_intern                            # INSERT: short unique id, e.g. contoso_intern
+    company: Initech                              # INSERT: employer name
+    title: Data Engineering Intern                # INSERT: your official title
+    location: Boston, MA                          # INSERT: City, ST or Remote
+    start: 2025-06                                # INSERT: start month, YYYY-MM, e.g. 2023-06
+    end: 2025-08                                  # INSERT: end month, YYYY-MM, e.g. 2025-05
+    tags: [data_engineering]                      # INSERT: category names this job supports
+    stack: [SQL, Airflow, Python]                 # INSERT: tools you really used here
+    bullets:
+      - id: initech_intern.1                      # INSERT: <entry id>.<n>
+        text: Wrote **12 Airflow DAGs** in **Python** moving SQL reports into a warehouse, cutting manual prep by **5 hours per week**   # INSERT: one fact per bullet
+        metrics: ["12", "5 hours"]                # INSERT: every number in `text`
+      - id: initech_intern.2                      # INSERT: <entry id>.<n>
+        text: Profiled data quality and documented lineage across 30 SQL tables with Python checks, giving the reporting team one traced source per field   # INSERT: [verb] + [technical what] + [scale] + [tech]
+        metrics: ["30"]                           # INSERT: every number in `text`
+
+projects:
+  - id: widgetizer                                # INSERT: short unique id, e.g. tasklight
+    name: Widgetizer                              # INSERT: project name
+    date: 2025-11                                 # INSERT: date, YYYY-MM, e.g. 2023-06
+    link: https://example.com/widgetizer          # INSERT: repo or demo URL (project name links to it), or null
+    links:                                        # INSERT: optional extra links printed under the project name
+      - {label: App Store, url: https://example.com/widgetizer/app}
+      - {label: Demo video, url: https://example.com/widgetizer/demo}
+    stack: [Swift, SwiftUI, Supabase]             # INSERT: main tools; the first 3 are printed
+    tags: [swe_mobile, swe_fullstack]             # INSERT: category names this project supports
+    bullets:
+      - id: widgetizer.1                          # INSERT: <entry id>.<n>
+        text: Built an iOS app in **Swift** and **SwiftUI** with a **Supabase** backend, reaching **300 beta users**   # INSERT: one fact per bullet
+        metrics: ["300"]                          # INSERT: every number in `text`
+        resume_pin: true                          # INSERT: optional; true = always on the résumé, never trimmed for fit
+      - id: widgetizer.2                          # INSERT: <entry id>.<n>
+        text: Wrote 15 XCTest suites for the Swift sync and offline logic, catching merge-conflict bugs before each TestFlight beta build   # INSERT: one fact per bullet
+        metrics: ["15"]                           # INSERT: every number in `text`
+        resume_default: true                      # INSERT: optional
+
+skills:                      # QA rejects any tool in a résumé that is not listed here or in a cited bullet
+  programming: [Python, SQL, TypeScript, JavaScript, Swift, Java]    # INSERT: languages, e.g. [Python, Go]
+  frameworks: [FastAPI, React, SwiftUI, Node.js]                     # INSERT: frameworks and libraries
+  tools: [PostgreSQL, Kafka, Docker, AWS, Airflow, Git, Supabase, XCTest]   # INSERT: databases, cloud, tools
+  concepts: [REST APIs, ETL Pipelines, Microservices, CI/CD]         # INSERT: concepts and practices
+# Optional: the exact skills block of your master résumé (group order and labels). When set, tailored
+# résumés copy it, last, under `skills_heading`, instead of the four keys above. Terms here count as known
+# skills for QA too.
+# skills_heading: "Languages & Technologies"
+# skill_groups:
+#   - {label: Languages, items: [Python, SQL, TypeScript]}
+#   - {label: Databases, items: [PostgreSQL, Supabase]}
+
+leadership:
+  - id: acm                                       # INSERT: short unique id, or delete the whole section
+    org: ACM Chapter                              # INSERT: organization
+    role: Treasurer                               # INSERT: your role
+    date: 2024                                    # INSERT: date, YYYY or YYYY-MM, e.g. 2024
+    bullets:
+      - id: acm.1                                 # INSERT: <entry id>.<n>
+        text: Managed a 4000 dollar budget for 20 student events   # INSERT: one fact per bullet
+        metrics: ["4000", "20"]                   # INSERT: every number in `text`
+
+# Numbers you still owe. When a bullet has no metric, a skill or you add {bullet_id, question} here instead of
+# guessing a number (resume_writing_rules.md: OVERRIDE). Answer by editing the bullet's text + metrics (an estimate
+# gets "~" and `estimate: true`), then delete the question. `careeros doctor` WARNs while any is open.
+metric_questions:
+  - bullet_id: acme.3
+    question: How long did a deploy of those three services take before and after Docker (minutes)?
+
+# Narrative facts for cover letters / "why us" answers. Only these may be used as personal motivation claims.
+narratives:
+  - id: n.builder
+    text: Likes owning a product end to end; shipped Widgetizer solo.   # INSERT: one true sentence about what drives you, e.g. Likes turning flaky tools into reliable ones.
+  - id: n.data
+    text: Enjoys making messy data trustworthy; spent an internship on data quality.   # INSERT: another true motivation, or delete

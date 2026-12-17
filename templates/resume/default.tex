@@ -1,0 +1,136 @@
+((= ------------------------------------------------------------------
+    career-os default résumé template (ATS-safe, single column).
+    Jinja delimiters: blocks use double-paren-star, variables use
+    triple parens, comments use double-paren-equals (see render.py).
+    All values arrive already LaTeX-escaped from render.py.
+    Swap this file by setting `resume_template: <name>` in
+    config/categories.yaml (loads templates/resume/<name>.tex).
+------------------------------------------------------------------ =))
+\documentclass[10pt,letterpaper]{article}
+
+\usepackage[margin=0.5in]{geometry}
+\usepackage{iftex}
+((= Tectonic (the default engine) is XeTeX: load Latin Modern as OpenType with kerning off. With kerning on,
+    PDF text extraction (pypdf, many ATS parsers) splits kerned pairs into two words: "A WS", "EDUCA TION",
+    "T ools". pdflatex keeps the classic T1 Latin Modern setup. =))
+\ifXeTeX
+  \usepackage{fontspec}
+  \setmainfont{lmroman10}[Extension=.otf, UprightFont=*-regular, BoldFont=*-bold, ItalicFont=*-italic,
+    BoldItalicFont=*-bolditalic, Kerning=Off]
+\else
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{lmodern}
+\fi
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{color}
+((= colorlinks with black text: no boxes, no blue; links stay clickable and extracted text is unchanged =))
+\usepackage[colorlinks=true,linkcolor=black,citecolor=black,filecolor=black,urlcolor=black]{hyperref}
+((= PDF /Title and /Author (what a recruiter's viewer and some ATSs show), from profile identity.name =))
+\hypersetup{pdftitle={(((identity.name))) Resume}, pdfauthor={(((identity.name)))}}
+
+\pagestyle{empty}
+\setlength{\tabcolsep}{0pt}
+\setlength{\parskip}{1pt}
+\setlength{\parindent}{0pt}
+
+\titleformat{\section}{\normalsize\bfseries\uppercase}{}{0pt}{}[\vspace{-8pt}\rule{\textwidth}{0.5pt}\vspace{-6pt}]
+\titlespacing*{\section}{0pt}{4pt}{2pt}
+
+\setlist[itemize]{nosep, leftmargin=*, label=\textbullet, itemsep=0pt, topsep=0pt, parsep=0pt, partopsep=0pt, after=\vspace{2pt}}
+
+\newcommand{\employer}[2]{%
+  \noindent\textbf{#1}\hfill #2\par
+}
+\newcommand{\role}[2]{%
+  \noindent\textit{#1}\hfill\textit{#2}\par
+}
+
+\newcommand{\entry}[4]{%
+  \noindent\textbf{#1}\hfill #2\\
+  \textit{#3}\hfill\textit{#4}\par
+}
+
+\begin{document}
+\small
+
+((= ----------------------------- header ----------------------------- =))
+\begin{center}
+  {\Large\bfseries (((identity.name)))}\\[1pt]
+  (((identity.location)))((* if identity.phone *)) \textbar{} (((identity.phone)))((* endif *))((* if identity.email *)) \textbar{} \href{mailto:(((identity.email_raw)))}{(((identity.email)))}((* endif *))\\
+  ((* if identity.linkedin *))\href{(((identity.linkedin_raw)))}{(((identity.linkedin)))}((* endif *))((* if identity.github *)) \textbar{} \href{(((identity.github_raw)))}{(((identity.github)))}((* endif *))((* if identity.website *)) \textbar{} \href{(((identity.website_raw)))}{(((identity.website)))}((* endif *))
+\end{center}
+
+((* if summary *))
+\section{Summary}
+(((summary)))
+((* endif *))
+
+((* for sec in sections *))
+((* if sec.type == "experience" and experience *))
+\section{Experience}
+((* for g in experience_groups *))
+((* if g.multi *))
+\employer{(((g.company)))}{(((g.location)))}
+((* endif *))
+((* for e in g.roles *))
+((* if g.multi *))
+\role{(((e.title)))((* if e.team *)), (((e.team)))((* endif *))((* if e.location and not g.location *)), (((e.location)))((* endif *))}{(((e.start))) -- (((e.end)))}
+((* else *))
+\entry{(((e.company)))}{(((e.start))) -- (((e.end)))}{(((e.title)))((* if e.team *)), (((e.team)))((* endif *))}{(((e.location)))}
+((* endif *))
+((* if e.bullets *))
+\begin{itemize}
+((* for b in e.bullets *))
+  \item (((b.text)))
+((* endfor *))
+\end{itemize}
+((* endif *))
+((* endfor *))
+((* endfor *))
+((* elif sec.type == "projects" and projects *))
+\section{Projects}
+((* for p in projects *))
+\entry{((* if p.link *))\href{(((p.link_raw)))}{(((p.name)))}((* else *))(((p.name)))((* endif *))}{(((p.date)))}{((* if p.stack *))(((p.stack | join(", "))))((* endif *))}{}
+((* if p.links *))
+\noindent((* for l in p.links *))\href{(((l.url_raw)))}{(((l.label)))}((* if not loop.last *))~\textperiodcentered~((* endif *))((* endfor *))\par
+((* endif *))
+((* if p.bullets *))
+\begin{itemize}
+((* for b in p.bullets *))
+  \item (((b.text)))
+((* endfor *))
+\end{itemize}
+((* endif *))
+((* endfor *))
+((* elif sec.type == "education" and education *))
+\section{Education}
+((* for ed in education *))
+\entry{(((ed.school)))}{(((ed.start))) -- (((ed.end)))}{(((ed.degree)))((* if ed.gpa *)), GPA (((ed.gpa)))((* endif *))}{(((ed.location)))}
+((* if ed.coursework *))
+\textit{Coursework:} (((ed.coursework | join(", ")))) \par
+((* endif *))
+((* if ed.activities *))
+\textit{Activities:} (((ed.activities | join(", ")))) \par
+((* endif *))
+((* endfor *))
+((* elif sec.type == "skills" and skill_groups *))
+\section{(((skills_heading)))}
+((* for g in skill_groups *))
+\textbf{(((g.label))):} (((g["items"] | join(", "))))\par
+((* endfor *))
+((* elif sec.type == "skills" and skills *))
+\section{(((skills_heading)))}
+((* if skills.programming *))\textbf{Programming:} (((skills.programming | join(", "))))\par
+((* endif *))
+((* if skills.frameworks *))\textbf{Frameworks \& Libraries:} (((skills.frameworks | join(", "))))\par
+((* endif *))
+((* if skills.tools *))\textbf{Tools \& Platforms:} (((skills.tools | join(", "))))\par
+((* endif *))
+((* if skills.concepts *))\textbf{Concepts:} (((skills.concepts | join(", "))))\par
+((* endif *))
+((* endif *))
+((* endfor *))
+
+\end{document}
