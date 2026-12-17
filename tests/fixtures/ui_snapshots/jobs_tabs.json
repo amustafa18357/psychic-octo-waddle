@@ -1,0 +1,19 @@
+{
+  "tabs": [
+    {
+      "count": 0,
+      "key": "recommended",
+      "label": "Recommended"
+    },
+    {
+      "count": 4,
+      "key": "saved",
+      "label": "Saved"
+    },
+    {
+      "count": 3,
+      "key": "applied",
+      "label": "Applied"
+    }
+  ]
+}
