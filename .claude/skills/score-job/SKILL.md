@@ -67,7 +67,12 @@ code, level, evidence URLs and timestamp. Levels are configurable per code in `t
   `SCAM_FREE_EMAIL_RECRUITER`, `SCAM_CHAT_ONLY_INTERVIEW`, `SCAM_NO_INTERVIEW`, `SCAM_SALARY_IMPLAUSIBLE`,
   `COMPANY_NOT_YET_CHECKED`, `COMPANY_SPARSE_PUBLIC_FOOTPRINT`, `GHOST_OLD_POST` (45+ days with activity),
   `GHOST_REPOSTED`, `GHOST_AGGREGATOR_ONLY`, `GHOST_HIRING_FREEZE` (only when the freeze covers the role).
-  List them in `reasons`, 5 fit points each.
+  List them in `reasons`, 5 fit points each, with two exceptions that cost 0 fit points (they still keep
+  auto-submit off and stay in `reasons`): `COMPANY_NOT_YET_CHECKED` when the company check below could not
+  run (headless, no web tools), since it then says nothing about this employer; and
+  `SCAM_APPLY_DOMAIN_UNRECOGNIZED` when the apply URL is on a public job board or government portal that
+  hosts the employer's own posting (e.g. idealist.org, cityjobs.nyc.gov, governmentjobs.com) and no other
+  scam flag is present.
 - **info** only lowers confidence: `GHOST_OLD_POST` (30+ days), `GHOST_RECENT_LAYOFFS`, a freeze that does
   not cover the role. 3 fit points each; never changes the decision.
 - Company priority changes the review threshold, never a fraud judgment: a dream company is never skipped
@@ -130,15 +135,23 @@ If no category scores > 0: category `unknown`, confidence 0, decision `skip`, sk
 - `missing_skills[]` = required minus matched. NEVER move a skill to matched without an evidence id.
 - Generic practices (code review, debugging, testing, system design, collaboration, communication,
   problem solving, ownership) never go in `required_skills`: every engineer matches them, so they
-  inflate the overlap. Only named technologies and specific methods count.
+  inflate the overlap. Only named technologies and specific methods count. For non-technical roles
+  (nonprofit programs, operations, organizing, advocacy, policy, planning) the specific methods the
+  posting names count the same way: e.g. fundraising, grant writing, donor communications, volunteer
+  management, event planning, community organizing, coalition building, canvassing, stakeholder
+  engagement, program coordination, scheduling/logistics, inventory, staff training, policy research,
+  GIS, a named CRM or tool. Match them by the same evidence rules (a bullet that does the work evidences it).
 - `gaps[]`: non-skill requirements the posting states that the profile does not evidence or that the
   candidate must act on, one plain sentence each, quoting the posting's own words. Look for: a start date
   or availability window, relocation or on-site days, an explicit minimum requirement beyond skills
   (e.g. years in a domain, a clearance, a degree field), and a stated interview focus the profile is
   thin on. Empty list when none. A gap never changes `fit` and is never guessed: no posting text, no gap.
 - `industry`: one of `ai_ml, hedge_fund, quant_trading, fintech, developer_tools, infra_cloud,
-  consumer, enterprise_saas, healthcare, defense, gambling, adult, mlm, other` from the company
-  description and `departments`.
+  consumer, enterprise_saas, healthcare, defense, gambling, adult, mlm, other`, or any key listed in
+  `targets.industries.boost` / `industries.blocked` (e.g. `environmental_justice`, `nonprofit`,
+  `lgbtq_advocacy`), from the company description and `departments`. Pick a boost key only when the
+  employer's own mission or the role's own duties are in that area: equal-opportunity, diversity or
+  benefits language in an unrelated posting never makes a job `environmental_justice` or `lgbtq_advocacy`.
 - `seniority_guess`: `new_grad | early_career | mid | senior | staff+` from title words (New Grad,
   Early Career, I/II, Senior, Staff, Principal, Lead) and stated YOE.
 - `salary_est`: `{min, max, source}` where source = `posting` if numbers present, else your estimate
