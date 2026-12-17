@@ -1028,6 +1028,17 @@ requirements:
     - test_parse_sections_rows_and_intro
     - test_endpoint_and_missing_file
     - test_real_catalogue_parses
+  REQ-166:
+    status: implemented
+    provenance: confirmed
+    tests:
+    - test_certification_headers_match_profile
+    - test_v1_certification_traces_by_source
+    - test_certification_line_passes_number_and_tool_audit
+    - test_certifications_section_order
+    - test_schema_checks_certifications
+    - test_resume_renders_certifications_section
+    - test_resume_pdf_shows_certification
   REQ-160:
     status: implemented
     provenance: confirmed

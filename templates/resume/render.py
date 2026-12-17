@@ -153,6 +153,7 @@ def load_resume(path: Path) -> dict[str, Any]:
     data.setdefault("experience", [])
     data.setdefault("projects", [])
     data.setdefault("education", [])
+    data.setdefault("certifications", [])
     data.setdefault("skills", {})
     # Optional: ordered skill groups copied from the profile (the master résumé's categories). When present
     # they replace the four fixed `skills` keys; `skills_heading` names the section (default "Skills").
@@ -332,6 +333,9 @@ def render(resume_json_path: str | Path, template: str | None = None, pdf: bool 
             ed.setdefault(k, "")
         ed.setdefault("coursework", [])
         ed.setdefault("activities", [])
+    for c in ctx["certifications"]:
+        for k in ("name", "issuer", "date"):
+            c.setdefault(k, "")
     for k in ("programming", "frameworks", "tools", "concepts"):
         ctx["skills"].setdefault(k, [])
 
@@ -405,6 +409,11 @@ def render_txt(resume_json_path: str | Path) -> Path:
                 if ed.get("activities"):
                     lines.append("Activities: " + ", ".join(ed["activities"]))
                 lines.append("")
+        elif t == "certifications" and d["certifications"]:
+            lines.append("CERTIFICATIONS")
+            for c in d["certifications"]:
+                lines.append(" | ".join(str(c[k]) for k in ("name", "issuer", "date") if c.get(k)))
+            lines.append("")
         elif t == "skills" and d["skill_groups"]:
             lines.append(d["skills_heading"].upper())
             for g in d["skill_groups"]:

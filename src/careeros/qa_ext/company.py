@@ -213,12 +213,17 @@ def _profile_entity_names(profile: dict[str, Any]) -> list[str]:
         for e in profile.get(section) or [] if isinstance(profile.get(section), list) else []:
             if isinstance(e, dict):
                 out += [str(e[k]).strip() for k in keys if isinstance(e.get(k), str) and e[k].strip()]
+    certs = profile.get("certifications")
+    for c in certs if isinstance(certs, list) else []:
+        if isinstance(c, dict):
+            out += [str(c[k]).strip() for k in ("name", "issuer") if isinstance(c.get(k), str) and c[k].strip()]
     return out
 
 
 def _profile_text(ck: Any) -> str:
     p = ck.profile
-    parts = [p.header_text(), p.education_text(), p.skills_text(), p.stacks_text(), p.summary_text()]
+    parts = [p.header_text(), p.education_text(), p.certifications_text(), p.skills_text(), p.stacks_text(),
+             p.summary_text()]
     parts += [p.bullet_text(b) for b in p.bullets] + [p.bullet_text(n) for n in p.narratives]
     return " \n ".join(parts)
 

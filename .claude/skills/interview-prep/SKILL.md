@@ -18,6 +18,8 @@ description: Write interview_prep.md for one job dir. Maps each posting requirem
 4. STAR outline per requirement that has evidence. Pick bullet ids from `skill_evidence` or the best-matching bullets.
    Situation, task, action and result use only those bullets' text; numbers frozen, tools exactly as written, placeholder
    bullets never. Cite the ids on each line: `(bullet: <id>)`. Add no detail the bullets do not state.
+   Background: a `narratives[]` entry that names the same role (e.g. who the candidate reported to) may add one
+   context line, cited `(narrative: <id>)`, verbatim in substance; it is never a STAR action or result.
 5. For each `missing_skills` entry and each skill-type `gaps[]` entry (stated interview focus, domain experience): write
    "no evidence in profile", then 2 to 3 concrete things to study or practise. For logistics gaps (start date, relocation,
    on-site days, clearance): list them under "Confirm with the employer", no study items. The note is never an invented story, and

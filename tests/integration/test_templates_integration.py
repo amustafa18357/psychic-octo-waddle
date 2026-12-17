@@ -186,3 +186,47 @@ def test_cover_txt_only_without_profile_exits_1_and_writes_nothing(temp_root: Pa
     r = _run(temp_root, home, "templates/cover_letter/render.py", str(d / "cover_letter.md"), "--txt-only")
     assert r.returncode == 1 and "profile not found" in r.stderr
     assert not (d / "cover_letter.txt").exists()
+
+
+# --- certifications section ---------------------------------------------------------------------
+
+CERTS = [{"id": "osha30", "name": "OSHA 30-Hour Construction Safety & Health Certification",
+          "issuer": "U.S. Department of Labor", "date": "Sep 2025"}]
+CERT_ORDER = ["experience", "projects", "education", "certifications", "skills"]
+
+
+@pytest.fixture
+def resume_json_certs(resume_json: Path) -> Path:
+    data = json.loads(resume_json.read_text())
+    data["certifications"] = CERTS
+    data["sections"] = [{"type": t, "order": i} for i, t in enumerate(CERT_ORDER, 1)]
+    resume_json.write_text(json.dumps(data, indent=2))
+    return resume_json
+
+
+def test_resume_renders_certifications_section(temp_root: Path, home: Path, resume_json_certs: Path):
+    r = _run(temp_root, home, "templates/resume/render.py", str(resume_json_certs), "--no-pdf")
+    assert r.returncode == 0, r.stderr
+    d = resume_json_certs.parent
+    tex = (d / "resume.tex").read_text()
+    assert r"\section{Certifications}" in tex
+    assert r"OSHA 30-Hour Construction Safety \& Health Certification" in tex and "U.S. Department of Labor" in tex
+    assert tex.index(r"\section{Education}") < tex.index(r"\section{Certifications}") < tex.index(r"\section{Skills}")
+    txt = (d / "resume.txt").read_text()
+    assert txt.index("EDUCATION") < txt.index("CERTIFICATIONS") < txt.index("SKILLS")
+    assert "OSHA 30-Hour Construction Safety & Health Certification | U.S. Department of Labor | Sep 2025" in txt
+
+
+def test_resume_without_certifications_has_no_section(temp_root: Path, home: Path, resume_json: Path):
+    assert _run(temp_root, home, "templates/resume/render.py", str(resume_json), "--no-pdf").returncode == 0
+    d = resume_json.parent
+    assert "Certifications" not in (d / "resume.tex").read_text()
+    assert "CERTIFICATIONS" not in (d / "resume.txt").read_text()
+
+
+@needs_engine
+def test_resume_pdf_shows_certification(temp_root: Path, home: Path, resume_json_certs: Path):
+    r = _run(temp_root, home, "templates/resume/render.py", str(resume_json_certs))
+    assert r.returncode == 0, r.stderr
+    pages, text = _pdf_pages_and_text(resume_json_certs.parent / "resume.pdf")
+    assert pages == 1 and "OSHA30-Hour" in text.replace(" ", "")

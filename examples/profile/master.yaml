@@ -143,6 +143,14 @@ skills:                      # QA rejects any tool in a résumé that is not lis
 #   - {label: Languages, items: [Python, SQL, TypeScript]}
 #   - {label: Databases, items: [PostgreSQL, Supabase]}
 
+# Certifications and licenses: printed in their own résumé section (after education). Only what you hold;
+# name exactly as on the certificate. `note` is background for you only and is never printed. [] if none.
+certifications:
+  - id: aws_ccp                                   # INSERT: short unique id, e.g. osha30
+    name: AWS Certified Cloud Practitioner        # INSERT: name as on the certificate
+    issuer: Amazon Web Services                   # INSERT: issuing body, or null
+    date: 2025-03                                 # INSERT: month earned, YYYY-MM, or null
+
 leadership:
   - id: acm                                       # INSERT: short unique id, or delete the whole section
     org: ACM Chapter                              # INSERT: organization

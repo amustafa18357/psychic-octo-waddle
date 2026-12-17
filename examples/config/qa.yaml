@@ -19,7 +19,7 @@ resume:
     truth_trace: true            # every bullet cites a profile bullet id; numbers identical
     no_new_tools: true           # every tech mentioned exists in profile.skills or cited bullet
     contact_intact: true         # name, email, phone, linkedin, github survive PDF text extraction
-    section_order: [experience, projects, education, skills]   # ATS-friendly; summary optional first
+    section_order: [experience, projects, education, certifications, skills]   # ATS-friendly; summary optional first
     single_column: true
     no_tables_icons: true
   soft:

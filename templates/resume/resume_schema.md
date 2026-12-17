@@ -8,7 +8,7 @@ same file to trace every bullet back to `profile/master.yaml` by `source`.
 
 One schema for tailored, master and draft résumés. Current: `"schema_version": 1`.
 
-- Every section, entry (`experience`, `projects`, `leadership`, `education`) and bullet has an `id` local to the
+- Every section, entry (`experience`, `projects`, `leadership`, `education`, `certifications`) and bullet has an `id` local to the
   résumé, unique within it. It never changes once written, so annotations and history can target it.
 - Optional `source` on entries and bullets = the `profile/master.yaml` entry/bullet id the content came from.
   Uploaded or hand-written bullets have no `source`.
@@ -33,7 +33,7 @@ Rules:
   `**bold**` spans copied verbatim from `profile/master.yaml` (see "Bold markup" below). `render.py` escapes
   `& % $ # _ { } ~ ^ \`.
 - Dates are display strings already formatted as `Mon YYYY` (QA soft rule `date_format`).
-- Section order is decided by `sections[].order`; QA expects `experience, projects, education, skills`
+- Section order is decided by `sections[].order`; QA expects `experience, projects, education, certifications, skills`
   (summary optional, always first when present).
 
 ## Shape
@@ -55,7 +55,8 @@ Rules:
     {"id": "sec-experience", "type": "experience", "order": 1},
     {"id": "sec-projects",   "type": "projects",   "order": 2},
     {"id": "sec-education",  "type": "education",  "order": 3},
-    {"id": "sec-skills",     "type": "skills",     "order": 4}
+    {"id": "sec-certifications", "type": "certifications", "order": 4},
+    {"id": "sec-skills",     "type": "skills",     "order": 5}
   ],
   "experience": [
     {
@@ -96,6 +97,10 @@ Rules:
       "activities": ["ACM Chapter Treasurer"]
     }
   ],
+  "certifications": [
+    {"id": "certifications-1", "source": "aws_ccp", "name": "AWS Certified Cloud Practitioner",
+     "issuer": "Amazon Web Services", "date": "Mar 2025"}
+  ],
   "skills": {
     "programming": ["Python", "SQL", "Swift"],
     "frameworks": ["FastAPI", "React"],
@@ -128,6 +133,7 @@ Rules:
 | `projects[].link` | no | Rendered as a hyperlink on the project name. |
 | `projects[].links` | no | `[{label, url}]` copied from the profile. PDF: one line under the project header, each `label` a clickable link, joined by " · ". `resume.txt`: one `label: url` line each. QA `pdf_links_clickable` requires `link` and every `links[].url` to be a link annotation in the PDF. |
 | `education[].location` | no | |
+| `certifications[]` | no | `{id, source, name, issuer?, date?}` copied from `profile.certifications` (never its `note`). PDF: one line each, name left, date right, issuer below; `resume.txt`: `name \| issuer \| date`. QA `entry_headers`: `source` must be a profile certification, `name`/`issuer` equal it, `date` keeps its year. Empty list or no `certifications` section = no section. |
 | `skill_groups` | no | `[{label, items}]` copied in order from `profile.skill_groups`; when present it replaces `skills`. Empty groups are omitted. |
 | `skills_heading` | no | Section heading for skills (default `Skills`; from `profile.skills_heading`). |
 | `skills.*` | no | Empty lists omit the line. Every term must exist in `profile.skills` or a cited bullet (QA `no_new_tools`). |

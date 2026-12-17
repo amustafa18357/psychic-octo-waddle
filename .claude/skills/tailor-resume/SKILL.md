@@ -97,6 +97,9 @@ Procedure:
 3. Education: always every `education[]` entry (most recent first); include `gpa`; include up to 6 `coursework` items, prioritizing ones
    that echo posting terms (e.g. Database Systems, Machine Learning); include `activities` only if the
    budget allows.
+3b. Certifications: always every `profile.certifications[]` entry (most recent first), copied exactly: `source` = its
+   id, `name`, `issuer` (omit when null), `date` as `Mon YYYY` (omit when null). Never copy `note`, never add one
+   that is not in the profile. No `certifications` in the profile (or `[]`): no section. Never trimmed for fit.
 4. Skills, always the last section, formatted like the master résumé:
    - When `profile.skill_groups` exists, copy it to `resume.json.skill_groups` in the same group order with
      the same labels, and copy `profile.skills_heading` to `resume.json.skills_heading` (e.g.
@@ -111,7 +114,7 @@ Procedure:
    - `general` -> everything else
    Set to null if the budget is exceeded.
 6. Section order: exactly `config/qa.yaml: resume.hard.section_order` (the shipped default is
-   `experience, projects, education, skills`). No per-category reordering; to lead with a project,
+   `experience, projects, education, certifications, skills`). No per-category reordering; to lead with a project,
    change that config value. Summary, when present, is first.
 7. Dates: display strings `Mon YYYY` (e.g. `Jun 2025`), `Present` for open-ended. Convert from
    the profile's `YYYY-MM`.
@@ -128,7 +131,8 @@ add a term without evidence.
 Exactly the shape in `templates/resume/resume_schema.md`: `identity` (copied from profile),
 `summary`, `sections[{type, order}]`, `experience[]` (id, company, title, team, location, start, end,
 `bullets[{id, text}]`), `projects[]` (id, name, date, stack (subset of profile stack), link, `links` copied
-from the profile when present, `bullets[{id, text}]`), `education[]`, `skills{}`, and `meta`. When an entry
+from the profile when present, `bullets[{id, text}]`), `education[]`, `certifications[]` (when the profile has
+any), `skills{}`, and `meta`. When an entry
 has `title_display` in the profile, that is the `title` verbatim (never the HR title, never reworded).
 Never set bullet `origin`; every bullet cites a master.yaml bullet:
 

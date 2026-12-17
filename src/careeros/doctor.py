@@ -167,6 +167,13 @@ def schema_problems(cfg: dict[str, Any], prof: dict[str, Any]) -> list[str]:
     need(ids and all(ids), "profile/master.yaml: every bullet needs an id")
     dup = sorted({i for i in ids if i and ids.count(i) > 1})
     need(not dup, f"profile/master.yaml: duplicate bullet ids {dup}")
+    certs = m.get("certifications")
+    if certs is not None:
+        need(isinstance(certs, list) and all(isinstance(c, dict) and c.get("id") and isinstance(c.get("name"), str)
+                                             and c["name"].strip() for c in certs),
+             "profile/master.yaml: certifications must be a list of {id, name, issuer?, date?}")
+        cids = [str(c.get("id")) for c in certs if isinstance(c, dict) and c.get("id")] if isinstance(certs, list) else []
+        need(len(cids) == len(set(cids)), "profile/master.yaml: duplicate certifications ids")
     for sec in ("experience", "projects"):
         for e in m.get(sec) or []:
             for b in (e.get("bullets") or []) if isinstance(e, dict) else []:

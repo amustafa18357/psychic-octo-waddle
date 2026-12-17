@@ -115,6 +115,11 @@
 \textit{Activities:} (((ed.activities | join(", ")))) \par
 ((* endif *))
 ((* endfor *))
+((* elif sec.type == "certifications" and certifications *))
+\section{Certifications}
+((* for c in certifications *))
+\entry{(((c.name)))}{(((c.date)))}{(((c.issuer)))}{}
+((* endfor *))
 ((* elif sec.type == "skills" and skill_groups *))
 \section{(((skills_heading)))}
 ((* for g in skill_groups *))

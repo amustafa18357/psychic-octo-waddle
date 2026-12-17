@@ -1458,3 +1458,52 @@ def test_skills_evidenced_ignores_the_concepts_row(tmp_path: Path) -> None:
     # concepts ("System Design") are not tools: the rule covers tools and technologies only
     job = _evidence_job(tmp_path, "Strong system design skills.", {"concepts": ["System Design"]}, ["Built things"])
     assert by_name(run(job), "skills_evidenced")["ok"]
+
+
+# --- certifications section (profile/master.yaml: certifications) ---------------------------------
+
+CERT = {"id": "aws_ccp", "name": "AWS Certified Cloud Practitioner", "issuer": "Amazon Web Services", "date": "Mar 2025"}
+CERT_LINE = "\nCERTIFICATIONS\nAWS Certified Cloud Practitioner | Amazon Web Services | Mar 2025\n"
+
+
+@pytest.mark.parametrize("entry,ok", [
+    (CERT, True),
+    ({"id": "aws_ccp", "name": "AWS Certified Cloud Practitioner"}, True),                 # issuer/date optional
+    ({**CERT, "name": "AWS Certified Solutions Architect"}, False),                       # renamed
+    ({**CERT, "issuer": "Google"}, False),                                                # wrong issuer
+    ({**CERT, "date": "Mar 2023"}, False),                                                # wrong year
+    ({**CERT, "id": "pmp"}, False),                                                       # not in profile
+    ({"id": "aws_ccp", "issuer": "Amazon Web Services"}, False),                          # no name
+])
+def test_certification_headers_match_profile(tmp_path: Path, entry: dict, ok: bool) -> None:
+    job = _resume_with(make_job(tmp_path), certifications=[entry])
+    c = by_name(run(job), "entry_headers")
+    assert c["ok"] is ok, c["detail"]
+
+
+def test_certification_line_passes_number_and_tool_audit(tmp_path: Path) -> None:
+    txt = RESUME_TXT.replace("\nSKILLS\n", CERT_LINE + "\nSKILLS\n")
+    job = _resume_with(make_job(tmp_path, resume_txt=txt), certifications=[CERT])
+    res = run(job)
+    assert by_name(res, "number_audit:resume.txt")["ok"], by_name(res, "number_audit:resume.txt")["detail"]
+    assert by_name(res, "tool_audit")["ok"], by_name(res, "tool_audit")["detail"]
+
+
+@pytest.mark.parametrize("order,ok", [
+    (["experience", "projects", "education", "certifications", "skills"], True),
+    (["experience", "projects", "education", "skills", "certifications"], False),
+])
+def test_certifications_section_order(tmp_path: Path, order: list, ok: bool) -> None:
+    job = _resume_with(make_job(tmp_path), certifications=[CERT],
+                       sections=[{"type": t, "order": i} for i, t in enumerate(order, 1)])
+    assert by_name(run(job), "section_order")["ok"] is ok
+
+
+@pytest.mark.parametrize("source,ok", [("aws_ccp", True), ("pmp", False)])
+def test_v1_certification_traces_by_source(tmp_path: Path, source: str, ok: bool) -> None:
+    """Tailored résumés are schema v1: entry `id` is résumé-local, `source` names the master.yaml certification."""
+    job = _resume_with(make_job(tmp_path), schema_version=1, experience=[], projects=[], education=[],
+                       certifications=[{"id": "certifications-1", "source": source, "name": CERT["name"],
+                                        "issuer": CERT["issuer"], "date": CERT["date"]}])
+    c = by_name(run(job), "entry_headers")
+    assert c["ok"] is ok, c["detail"]

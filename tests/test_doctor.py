@@ -681,3 +681,32 @@ def test_work_authorization_mismatch_fails(tmp_path: Path) -> None:
     d["candidate"].update(needs_sponsorship=False, work_authorization="us_citizen")
     t.write_text(yaml.safe_dump(d))
     assert not any(x.startswith("work_authorization:") for x in details(doctor(root), FAIL))
+
+
+# --- certifications (optional master.yaml section) --------------------------------------------
+
+def _schema_with_certs(certs):
+    load = lambda p: yaml.safe_load(p.read_text())  # noqa: E731
+    cfg = {n: load(EXAMPLE_REPO / "config" / f"{n}.yaml") for n in ("targets", "categories", "companies", "qa", "pipeline")}
+    prof = {n: load(EXAMPLE_REPO / "profile" / f"{n}.yaml") for n in ("master", "standard_answers", "confidential_terms")}
+    prof["master"]["certifications"] = certs
+    return [p for p in schema_problems(cfg, prof) if "certifications" in p]
+
+
+def test_example_master_has_a_certification():
+    master = yaml.safe_load((EXAMPLE_REPO / "profile" / "master.yaml").read_text())
+    certs = master.get("certifications")
+    assert isinstance(certs, list) and certs and all(c.get("id") and c.get("name") for c in certs)
+
+
+@pytest.mark.parametrize("certs,ok", [
+    ([{"id": "osha30", "name": "OSHA 30-Hour", "issuer": "U.S. Department of Labor", "date": "2025-09"}], True),
+    ([{"id": "osha30", "name": "OSHA 30-Hour"}], True),
+    ([], True),
+    ("OSHA 30", False),                                                    # not a list
+    ([{"name": "OSHA 30-Hour"}], False),                                   # no id
+    ([{"id": "osha30"}], False),                                           # no name
+    ([{"id": "a", "name": "X"}, {"id": "a", "name": "Y"}], False),        # duplicate id
+])
+def test_schema_checks_certifications(certs, ok):
+    assert (_schema_with_certs(certs) == []) is ok, _schema_with_certs(certs)

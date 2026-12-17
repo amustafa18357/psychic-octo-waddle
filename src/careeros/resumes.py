@@ -33,7 +33,7 @@ MAGIC = {".pdf": b"%PDF", ".docx": b"PK"}  # DEC-006: extension + magic bytes
 TYPES = ("master", "variant", "other", "tailored")
 _RID = re.compile(r"[a-z0-9][a-z0-9-]*")
 SCHEMA_VERSION = 1  # resume.json (templates/resume/resume_schema.md, DEC-018)
-ENTRY_SECTIONS = ("experience", "projects", "leadership", "education")
+ENTRY_SECTIONS = ("experience", "projects", "leadership", "education", "certifications")
 
 
 class BadType(ValueError):

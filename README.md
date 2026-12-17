@@ -71,7 +71,7 @@ Every file in `examples/` opens with "What this file is / What you must fill in 
 Personal lines carry `# INSERT: <what, format, example>`; generic ones say `reusable default: fine to keep`.
 
 **You configure (personal):**
-- `profile/master.yaml`: identity, education, experience and project bullets (each with an `id`), skills, narratives
+- `profile/master.yaml`: identity, education, experience and project bullets (each with an `id`), certifications, skills, narratives
 - `profile/standard_answers.yaml`: work authorization, school, links, phone, address, the `eeo:` block
 - `profile/confidential_terms.yaml`: your employer's internal names (QA hard-fails on them)
 - `profile/voice/samples/`: 2-5 letters or emails you wrote, then `/learn-voice`

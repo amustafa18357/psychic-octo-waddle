@@ -319,6 +319,22 @@ class ProfileIndex:
     def education_ids(self) -> set[str]:
         return {e.get("id") for e in self.profile.get("education", []) or [] if isinstance(e, dict) and e.get("id")}
 
+    def certifications(self) -> dict[str, dict[str, Any]]:
+        """certifications[] by id (optional master.yaml section; `note` is background, never a résumé fact)."""
+        certs = self.profile.get("certifications")
+        return {str(c["id"]): c for c in certs or [] if isinstance(c, dict) and c.get("id")} if isinstance(certs, list) else {}
+
+    def certifications_text(self) -> str:
+        parts = []
+        for c in self.certifications().values():
+            for k in ("name", "issuer", "date"):
+                if c.get(k) is not None:
+                    parts.append(str(c[k]))
+            y = _year(c.get("date"))
+            if y:
+                parts.append(y)
+        return " ".join(parts)
+
     # ---- text pools ------------------------------------------------------
     def identity_text(self) -> str:
         ident = self.profile.get("identity", {}) or {}
@@ -885,7 +901,8 @@ class Checker:
                  if not problems else "; ".join(problems) + " (profile marks it estimate: true; keep the ~)")
 
     def _allowed_numbers(self, ids: Iterable[str], extra_text: str = "") -> set[str]:
-        pool = [self.profile.identity_text(), self.profile.education_text(), self.profile.header_text(), extra_text]
+        pool = [self.profile.identity_text(), self.profile.education_text(), self.profile.header_text(),
+                self.profile.certifications_text(), extra_text]
         for bid in ids:
             pool.append(self.profile.bullet_text(bid))
         return number_tokens(" ".join(pool))
@@ -961,7 +978,7 @@ class Checker:
         vocab_src = " ".join([
             self.profile.skills_text(), self.profile.stacks_text(), self.profile.identity_text(),
             self.profile.education_text(), self.profile.header_text(), self.profile.summary_text(),
-            *[self.profile.bullet_text(b) for b in ids],
+            self.profile.certifications_text(), *[self.profile.bullet_text(b) for b in ids],
         ])
         vocab = {w.rstrip(".,;:").lower() for w in WORD_RE.findall(vocab_src)} | self.profile.place_words()
         # also allow each hyphen/slash part of vocab words (e.g. "CI/CD" -> "CI", "CD")
@@ -1073,25 +1090,28 @@ class Checker:
                  (f"{n} bullets match master text/variants" if not problems else "; ".join(problems)) + skipped)
 
     def check_entry_headers(self) -> None:
-        """Every experience/project/leadership/education entry names a profile entry by `id`, and its
-        company/title/team/name/school/degree/gpa/location equal that entry; dates keep the same year
+        """Every experience/project/leadership/education/certifications entry names a profile entry by `id`, and its
+        company/title/team/name/school/degree/gpa/location/issuer equal that entry; dates keep the same year
         (display format may change), an open-ended profile role stays `Present`."""
         rj = self.resume_json if isinstance(self.resume_json, dict) and "__parse_error__" not in self.resume_json else None
         if rj is None:
             self.skip("entry_headers", "hard", "resume.json missing")
             return
         edu = {e.get("id"): e for e in self.profile.profile.get("education") or [] if isinstance(e, dict)}
+        certs = self.profile.certifications()
         required = {"experience": ("company", "title", "start", "end"), "projects": ("name",),
-                    "education": ("school", "degree")}
+                    "education": ("school", "degree"), "certifications": ("name",)}
         fields = {"experience": ("company", "team", "location"), "projects": ("name",),
-                  "leadership": ("org", "role", "name"), "education": ("school", "degree", "gpa", "location")}
+                  "leadership": ("org", "role", "name"), "education": ("school", "degree", "gpa", "location"),
+                  "certifications": ("name", "issuer")}
         problems = []
         for section, keys in fields.items():
             for e in rj.get(section) or []:
                 if not isinstance(e, dict):
                     continue
                 eid = str(e.get("id") or "")
-                src = edu.get(eid) if section == "education" else self.profile.parents.get(eid)
+                src = (edu.get(eid) if section == "education" else certs.get(eid) if section == "certifications"
+                       else self.profile.parents.get(eid))
                 if not src:
                     problems.append(f"{section}: entry {eid or '<no id>'} not in profile")
                     continue
